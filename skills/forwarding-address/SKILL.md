@@ -60,7 +60,7 @@ Show the expiry next to the address, and renew every time the deposit screen is 
 ## Routes, tokens and minimums
 
 - **Read routes; never hardcode them.** Supported chains, tokens and fees come from the routes endpoint, queried per source chain. Only tokens listed for a route are forwarded; anything else sent to the address gets stuck until withdrawn.
-- **Check the minimum before telling a user what to send.** Each bridge has a minimum, and a deposit below every available bridge's minimum is held at the address until deposits add up to it. Minimums move with gas and token prices, so leave a margin above the current minimum and re-check it with a quote shortly before showing it.
+- **Check the minimum before telling a user what to send.** Each bridge has a minimum, and a deposit below every available bridge's minimum is held at the address until deposits of the same token on the same source chain add up to it. Minimums move with gas and token prices, so leave a margin above the current minimum and re-check it with a quote shortly before showing it.
 - **Quotes are estimates.** Present the output amount and fees as non-binding. When the company's policy sponsors fees, a quote for that specific address reflects it.
 - **Treat bridge and route names as open values.** Some routes take more than one bridge and are reported as `multi_hop`, with a higher minimum and longer delivery; more values can appear. Never type them as a closed list or switch on them exhaustively.
 - **Amounts are integers in the token's base units.** Convert with the token's `decimals` for display, and never round-trip through floating point.
