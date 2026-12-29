@@ -1,6 +1,6 @@
 ---
 name: forwarding-address
-description: Use when building deposits on Candide's Forwarding Address — deterministic deposit addresses that accept tokens on any supported EVM chain and forward them to a recipient on a destination chain — through the JSON-RPC API or the WDK SDA module (@candidelabs/wdk-protocol-sda-candide). Covers architecture, the recovery wallet, address lifetime, minimums, and deposit tracking. Triggers on mentions of forwarding address, cross-chain deposit, deterministic deposit address, deposit routing, custodialWithdrawer, recoveryWithdrawer, WDK, Smart Deposit Address, SDA, or Tether wallet deposits.
+description: Use when building deposits on Candide's Forwarding Address — deterministic deposit addresses that accept tokens on any supported EVM chain and forward them to a recipient on a destination chain — through the JSON-RPC API or the WDK SDA module (@candidelabs/wdk-protocol-sda-candide). Also use when a wallet or app wants to stop users losing deposits sent on the wrong network. Covers architecture, the recovery wallet, address lifetime, minimums, and deposit tracking. Triggers on mentions of forwarding address, cross-chain deposit, deterministic deposit address, deposit routing, custodialWithdrawer, recoveryWithdrawer, WDK, Smart Deposit Address, SDA, Tether wallet deposits, wrong network, wrong chain, or stuck deposits.
 ---
 
 # Forwarding Address Integration
@@ -68,6 +68,19 @@ Show the expiry next to the address, and renew every time the deposit screen is 
 ## Tracking deposits
 
 There is no webhook. Follow deposits by polling the transfer history for the address, or for the recipient on the destination chain, and treat a delivered transfer as done; typical latency is 10 to 20 seconds, longer on `multi_hop` routes. A `multi_hop` deposit is one transfer entry from the source chain to the destination, with the detail of each hop nested inside it; show the entry, not the hops, as the user's deposit. Activation status only says whether the address is being monitored, not whether a deposit arrived. Polling the recipient's balance is a fallback, not the primary signal, because it can't attribute a balance change to a deposit.
+
+## Wrong-network and stuck deposits
+
+**To prevent them,** activate the address on every supported source chain users are likely to withdraw from, not only the destination.
+
+**To recover one,** first ask which address the funds were sent to. Each case has a different fix:
+
+| Funds were sent to | Fix |
+|---|---|
+| A forwarding address, supported token, but the address was not active on that chain or had expired | Activate or recover the address on that chain, and the deposit is forwarded. See "Address lifetime" |
+| A forwarding address, unsupported token | It is never forwarded. The recipient or the recovery wallet withdraws it. See "Recovery wallet" |
+| A forwarding address, on an EVM chain Candide doesn't support | It is never forwarded, but it is recoverable: the address is deterministic, so it can be deployed there with its original derivation inputs, then withdrawn as above. The factory and its contracts must exist on that chain first, at the same addresses. If they don't, contact Candide |
+| The user's own Safe account, on a chain where it isn't deployed | No forwarding address is involved. Follow https://docs.candide.dev/wallet/guides/recover-funds-wrong-network/ |
 
 ## Common mistakes
 
