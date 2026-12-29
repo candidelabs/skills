@@ -77,9 +77,9 @@ There is no webhook. Follow deposits by polling the transfer history for the add
 
 | Funds were sent to | Fix |
 |---|---|
-| A forwarding address, supported token, but the address was not active on that chain or had expired | Activate or recover the address on that chain, and the deposit is forwarded. See "Address lifetime" |
+| A forwarding address, supported token, but the address was not active on that chain or had expired | Activate or recover the address on that chain. The deposit is forwarded once the balance meets the route's minimum; below it, the balance stays held at the address while monitoring runs. See "Address lifetime" |
 | A forwarding address, unsupported token | It is never forwarded. The recipient or the recovery wallet withdraws it. See "Recovery wallet" |
-| A forwarding address, on an EVM chain Candide doesn't support | It is never forwarded, but it is recoverable: the address is deterministic, so it can be deployed there with its original derivation inputs, then withdrawn as above. The factory and its contracts must exist on that chain first, at the same addresses. If they don't, contact Candide |
+| A forwarding address, on an EVM chain Candide doesn't support | It is not forwarded. Candide has to deploy its contracts on that chain before the funds can be withdrawn, so direct the user to https://www.candide.dev/contact. There is no public self-service procedure; don't improvise one |
 | The user's own Safe account, on a chain where it isn't deployed | No forwarding address is involved. Follow https://docs.candide.dev/wallet/guides/recover-funds-wrong-network/ |
 
 ## Common mistakes
